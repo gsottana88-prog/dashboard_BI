@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawMetrics — B2B Commerce Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--surface:#0d1118;--card:#121922;--card-hi:#171f2d;
+  --border:#1a2235;--border-hi:#243050;
+  --blue:#4f8ef5;--blue-bg:rgba(79,142,245,0.1);--blue-dim:#1e3a7a;
+  --teal:#0fc87e;--teal-bg:rgba(15,200,126,0.1);--teal-dim:#064a2e;
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);--amber-dim:#6b4610;
+  --red:#f05252;--red-bg:rgba(240,82,82,0.1);--red-dim:#6b2020;
+  --purple:#9b72f5;--purple-bg:rgba(155,114,245,0.1);
+  --text:#dde6f0;--text2:#6d8099;--text3:#3a4d62;
+  --ff-head:'Syne',sans-serif;--ff-body:'Inter',sans-serif;--ff-mono:'DM Mono',monospace;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px}
+.hdr-inner{display:flex;align-items:center;gap:20px;height:60px;max-width:1600px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-icon{width:34px;height:34px;background:var(--blue);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:18px;height:18px;fill:#fff}
+.brand-name{font-family:var(--ff-head);font-size:17px;font-weight:700;letter-spacing:-.3px}
+.brand-tag{font-size:10px;background:var(--blue-dim);color:var(--blue);padding:2px 7px;border-radius:3px;font-family:var(--ff-mono);letter-spacing:.05em;margin-top:1px}
+.hdr-sep{width:1px;height:28px;background:var(--border-hi);flex-shrink:0}
+.filters{display:flex;align-items:center;gap:10px;flex:1}
+.filter-group{display:flex;align-items:center;gap:6px}
+.filter-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+select{background:var(--card);border:1px solid var(--border-hi);color:var(--text);font-family:var(--ff-body);font-size:12px;padding:5px 26px 5px 10px;border-radius:var(--r-sm);cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236d8099'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;transition:border-color .2s}
+select:hover{border-color:var(--blue)}
+select:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-bg)}
+.hdr-meta{margin-left:auto;font-size:11px;color:var(--text3);font-family:var(--ff-mono);white-space:nowrap}
+.hdr-meta span{color:var(--teal)}
+.active-filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:6px 28px}
+.active-filter-inner{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.af-label{font-size:11px;color:var(--text3)}
+.af-pill{font-size:11px;background:var(--blue-dim);color:var(--blue);padding:2px 8px;border-radius:20px;font-family:var(--ff-mono)}
+
+/* ── MAIN ── */
+.main{max-width:1600px;margin:0 auto;padding:28px}
+
+/* ── SECTION ── */
+.section{margin-bottom:40px}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.section-title{font-family:var(--ff-head);font-size:20px;font-weight:700;letter-spacing:-.4px}
+.section-title span{color:var(--blue)}
+.section-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.section-badge{font-size:11px;font-family:var(--ff-mono);padding:4px 10px;border-radius:4px;border:1px solid var(--border-hi);color:var(--text2)}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;transition:border-color .2s}
+.kpi-card:hover{border-color:var(--border-hi)}
+.kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.kpi-value{font-family:var(--ff-mono);font-size:26px;font-weight:500;letter-spacing:-.5px;line-height:1}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-family:var(--ff-mono);font-size:11px;margin-top:8px;padding:3px 8px;border-radius:4px}
+.kpi-delta.pos{background:var(--teal-bg);color:var(--teal)}
+.kpi-delta.neg{background:var(--red-bg);color:var(--red)}
+.kpi-delta.neu{background:var(--amber-bg);color:var(--amber)}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ── CHART CARDS ── */
+.chart-grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.chart-grid-1{display:grid;grid-template-columns:1fr;gap:16px}
+@media(max-width:1100px){.chart-grid-2-1,.chart-grid-2,.chart-grid-3{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;transition:border-color .2s}
+.chart-card:hover{border-color:var(--border-hi)}
+.chart-card.updating{animation:cardpulse .4s ease}
+@keyframes cardpulse{0%{border-color:var(--border)}50%{border-color:var(--blue-dim)}100%{border-color:var(--border)}}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.chart-title{font-family:var(--ff-head);font-size:14px;font-weight:600}
+.chart-badge{font-size:10px;font-family:var(--ff-mono);color:var(--text3);background:var(--card-hi);padding:3px 8px;border-radius:4px;border:1px solid var(--border)}
+.chart-legend{display:flex;gap:16px;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+canvas{display:block}
+
+/* ── PRODUCTS TABLE ── */
+.products-table{width:100%;border-collapse:collapse;font-size:13px}
+.products-table th{text-align:left;font-family:var(--ff-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:0 12px 12px;border-bottom:1px solid var(--border)}
+.products-table th.right{text-align:right}
+.products-table td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.products-table tr:last-child td{border-bottom:none}
+.products-table tr:hover td{background:var(--card-hi)}
+.prod-rank{font-family:var(--ff-mono);font-size:12px;color:var(--text3);width:30px}
+.prod-name{font-weight:500;color:var(--text)}
+.prod-cat{display:inline-block;font-size:10px;padding:2px 7px;border-radius:3px;font-family:var(--ff-mono);margin-top:3px}
+.cat-dog{background:var(--blue-dim);color:var(--blue)}
+.cat-cat{background:var(--purple-bg);color:var(--purple)}
+.num-col{font-family:var(--ff-mono);font-size:13px;text-align:right;white-space:nowrap}
+.conv-bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.conv-bar-track{width:60px;height:4px;background:var(--border-hi);border-radius:2px}
+.conv-bar-fill{height:4px;background:var(--teal);border-radius:2px;transition:width .4s}
+.stock-badge{font-size:10px;font-family:var(--ff-mono);padding:2px 7px;border-radius:3px}
+.stock-ok{background:var(--teal-dim);color:var(--teal)}
+.stock-low{background:var(--amber-dim);color:var(--amber)}
+.stock-crit{background:var(--red-dim);color:var(--red)}
+.table-scroll{overflow-x:auto}
+
+/* ── INVENTORY BARS ── */
+.inv-list{display:flex;flex-direction:column;gap:10px}
+.inv-item{}
+.inv-item-header{display:flex;justify-content:space-between;margin-bottom:5px}
+.inv-item-name{font-size:12px;color:var(--text)}
+.inv-item-count{font-family:var(--ff-mono);font-size:12px;color:var(--text2)}
+.inv-bar-track{height:8px;background:var(--border-hi);border-radius:4px;overflow:hidden}
+.inv-bar-fill{height:8px;border-radius:4px;transition:width .5s ease}
+
+/* ── HEATMAP ── */
+.heatmap-wrap{margin-top:4px}
+.heatmap-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.heatmap-day-label{font-size:9px;font-family:var(--ff-mono);color:var(--text3);text-align:center}
+.heatmap-grid{display:flex;flex-direction:column;gap:3px}
+.heatmap-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heatmap-cell{aspect-ratio:1;border-radius:3px;cursor:default;transition:transform .15s}
+.heatmap-cell:hover{transform:scale(1.15)}
+.hl-0{background:#0d1118}
+.hl-1{background:#0f1e35}
+.hl-2{background:#152d55}
+.hl-3{background:#1e4490}
+.hl-4{background:#3369d4}
+.hl-5{background:#4f8ef5}
+.heatmap-legend{display:flex;align-items:center;gap:6px;margin-top:10px}
+.hm-leg-label{font-size:10px;color:var(--text3);font-family:var(--ff-mono)}
+.hm-leg-cells{display:flex;gap:3px}
+.hm-leg-cell{width:12px;height:12px;border-radius:2px}
+
+/* ── ENGAGEMENT ── */
+.engagement-breakdown{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.eng-row{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.eng-label{color:var(--text2)}
+.eng-val{font-family:var(--ff-mono);font-size:13px}
+
+/* ── AT-RISK ── */
+.at-risk-list{display:flex;flex-direction:column;gap:10px}
+.at-risk-item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card-hi);border-radius:var(--r-md);border:1px solid var(--border)}
+.ar-score{width:44px;height:44px;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--ff-mono);flex-shrink:0}
+.ar-score-val{font-size:16px;font-weight:500;line-height:1}
+.ar-score-label{font-size:8px;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+.ar-crit{background:var(--red-dim);color:var(--red)}
+.ar-risk{background:var(--amber-dim);color:var(--amber)}
+.ar-impr{background:var(--teal-dim);color:var(--teal)}
+.ar-info{flex:1;min-width:0}
+.ar-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.ar-trend{font-size:10px;font-family:var(--ff-mono);padding:2px 6px;border-radius:3px}
+.tr-down{background:var(--red-dim);color:var(--red)}
+.tr-flat{background:var(--amber-dim);color:var(--amber)}
+.tr-up{background:var(--teal-dim);color:var(--teal)}
+
+/* ── ACCOUNT HEALTH GRID ── */
+.health-grid{display:flex;gap:16px;margin-top:4px}
+.health-card{flex:1;padding:18px;background:var(--card-hi);border-radius:var(--r-md);border:1px solid var(--border);text-align:center}
+.health-num{font-family:var(--ff-mono);font-size:32px;font-weight:500;letter-spacing:-1px}
+.health-lbl{font-size:11px;color:var(--text2);margin-top:6px;text-transform:uppercase;letter-spacing:.07em}
+.health-pct{font-size:12px;font-family:var(--ff-mono);margin-top:4px;opacity:.7}
+.h-healthy{color:var(--teal)}
+.h-atrisk{color:var(--amber)}
+.h-critical{color:var(--red)}
+.h-new{color:var(--blue)}
+
+/* ── SUPPORT KPIs ── */
+.support-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+
+/* ── MISC ── */
+.row-stack{display:flex;flex-direction:column;gap:16px}
+.chart-combo-stack{display:flex;flex-direction:column;gap:16px}
+.traffic-legend{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.tl-item{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.tl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;margin-right:8px}
+.tl-name{display:flex;align-items:center;flex:1;color:var(--text2)}
+.tl-val{font-family:var(--ff-mono);font-size:12px}
+.inv-legend{display:flex;gap:16px;margin-bottom:14px}
+.sr-note{font-size:11px;color:var(--text3);margin-top:10px;font-style:italic}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 20 20"><ellipse cx="6.5" cy="4.5" rx="2" ry="2.8"/><ellipse cx="13.5" cy="4.5" rx="2" ry="2.8"/><ellipse cx="3" cy="10" rx="2" ry="2.8" transform="rotate(-20 3 10)"/><ellipse cx="17" cy="10" rx="2" ry="2.8" transform="rotate(20 17 10)"/><ellipse cx="10" cy="14.5" rx="4" ry="4"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">PawMetrics</div>
+        <div class="brand-tag">B2B INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="hdr-sep"></div>
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">Period</span>
+        <select id="f-period">
+          <option value="7d">Last 7 Days</option>
+          <option value="30d">Last 30 Days</option>
+          <option value="90d" selected>Last 90 Days</option>
+          <option value="12m">Last 12 Months</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Segment</span>
+        <select id="f-segment">
+          <option value="all" selected>All Segments</option>
+          <option value="enterprise">Enterprise</option>
+          <option value="mid-market">Mid-Market</option>
+          <option value="smb">SMB</option>
+          <option value="wholesale">Wholesale</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Cohort</span>
+        <select id="f-cohort">
+          <option value="all" selected>All Cohorts</option>
+          <option value="new">New (0–30d)</option>
+          <option value="growth">Growth (31–90d)</option>
+          <option value="mature">Mature (90d+)</option>
+          <option value="at-risk">At-Risk</option>
+        </select>
+      </div>
+    </div>
+    <div class="hdr-meta">Updated <span id="last-updated"></span></div>
+  </div>
+</header>
+
+<div class="active-filter-bar">
+  <div class="active-filter-inner">
+    <span class="af-label">Active filters:</span>
+    <span class="af-pill" id="af-period">Last 90 Days</span>
+    <span class="af-pill" id="af-segment">All Segments</span>
+    <span class="af-pill" id="af-cohort">All Cohorts</span>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- ── SALES ── -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Sales <span>Overview</span></div>
+        <div class="section-sub">Revenue performance, order metrics and traffic attribution</div>
+      </div>
+      <div class="section-badge" id="sales-period-badge">90-day window</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value" id="kpi-rev">—</div>
+        <div class="kpi-delta pos" id="kpi-rev-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value" id="kpi-orders">—</div>
+        <div class="kpi-delta pos" id="kpi-orders-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value" id="kpi-aov">—</div>
+        <div class="kpi-delta neu" id="kpi-aov-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gross Margin</div>
+        <div class="kpi-value" id="kpi-margin">—</div>
+        <div class="kpi-delta pos" id="kpi-margin-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">New Accounts</div>
+        <div class="kpi-value" id="kpi-accounts">—</div>
+        <div class="kpi-delta pos" id="kpi-accounts-delta">—</div>
+      </div>
+    </div>
+    <div class="chart-grid-2-1">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Revenue Trend</span>
+          <span class="chart-badge">Dog &amp; Cat</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#4f8ef5"></span>Dog Products</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#9b72f5"></span>Cat Products</span>
+        </div>
+        <div style="position:relative;height:240px"><canvas id="salesChart" role="img" aria-label="Monthly revenue trend for Dog and Cat product lines">Revenue data loading.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Web Traffic Sources</span>
+          <span class="chart-badge" id="traffic-sessions-badge">—</span>
+        </div>
+        <div style="position:relative;height:180px"><canvas id="trafficChart" role="img" aria-label="Donut chart of web traffic source breakdown">Traffic sources loading.</canvas></div>
+        <div class="traffic-legend" id="traffic-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INVENTORY ── -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Inventory &amp; <span>Fulfillment</span></div>
+        <div class="section-sub">Stock levels, lead times and sell-through rates by category</div>
+      </div>
+      <div class="section-badge">Live inventory</div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Stock Inventory Levels</span>
+          <span class="chart-badge" id="low-stock-badge">—</span>
+        </div>
+        <div style="position:relative;height:300px"><canvas id="inventoryChart" role="img" aria-label="Horizontal bar chart of stock levels per category">Inventory chart loading.</canvas></div>
+      </div>
+      <div class="row-stack">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Avg Lead Time (days)</span>
+            <span class="chart-badge" id="avg-lead-badge">—</span>
+          </div>
+          <div style="position:relative;height:130px"><canvas id="leadTimeChart" role="img" aria-label="Bar chart of average lead time by category">Lead time chart loading.</canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Sell-Through Rate</span>
+            <span class="chart-badge" id="avg-str-badge">—</span>
+          </div>
+          <div style="position:relative;height:130px"><canvas id="sellThroughChart" role="img" aria-label="Bar chart of sell-through rate percentage by category">Sell-through chart loading.</canvas></div>
+          <div class="sr-note">Sell-through = Units Sold ÷ Beginning Inventory</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PRODUCTS ── -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Product <span>Intelligence</span></div>
+        <div class="section-sub">Most viewed and purchased items with conversion and stock status</div>
+      </div>
+      <div class="section-badge">Top 8 SKUs</div>
+    </div>
+    <div class="chart-card">
+      <div class="table-scroll">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th class="right">Views</th>
+              <th class="right">Purchases</th>
+              <th class="right">Conversion</th>
+              <th class="right">Stock Status</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SUPPORT ── -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Customer <span>Support</span></div>
+        <div class="section-sub">Ticket KPIs, response SLAs, chat engagement and resolution rates</div>
+      </div>
+      <div class="section-badge" id="support-period-badge">—</div>
+    </div>
+    <div class="support-kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Tickets Opened</div>
+        <div class="kpi-value" id="kpi-tickets">—</div>
+        <div class="kpi-delta neg" id="kpi-tickets-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Response Time</div>
+        <div class="kpi-value" id="kpi-response">—</div>
+        <div class="kpi-delta pos" id="kpi-response-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Chat Engagement</div>
+        <div class="kpi-value" id="kpi-chat">—</div>
+        <div class="kpi-delta pos" id="kpi-chat-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Resolve Rate</div>
+        <div class="kpi-value" id="kpi-resolve">—</div>
+        <div class="kpi-delta pos" id="kpi-resolve-delta">—</div>
+      </div>
+    </div>
+    <div class="chart-grid-2-1">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Ticket Volume Trends</span>
+          <span class="chart-badge">Monthly</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#f05252"></span>Opened</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#0fc87e"></span>Resolved</span>
+        </div>
+        <div style="position:relative;height:220px"><canvas id="ticketTrendsChart" role="img" aria-label="Line chart of monthly tickets opened vs resolved">Ticket trends loading.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Ticket Categories</span>
+          <span class="chart-badge">Distribution</span>
+        </div>
+        <div style="position:relative;height:180px"><canvas id="ticketCatChart" role="img" aria-label="Donut chart of ticket category distribution">Ticket categories loading.</canvas></div>
+        <div class="traffic-legend" id="ticket-cat-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── RETENTION ── -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Retention <span>Intelligence</span></div>
+        <div class="section-sub">Login frequency, engagement scoring and at-risk account signals</div>
+      </div>
+      <div class="section-badge" id="ret-cohort-badge">—</div>
+    </div>
+    <div class="chart-grid-3" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Login Frequency Heatmap</span>
+          <span class="chart-badge" id="avg-logins-badge">—</span>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-days">
+            <div class="heatmap-day-label">M</div><div class="heatmap-day-label">T</div>
+            <div class="heatmap-day-label">W</div><div class="heatmap-day-label">T</div>
+            <div class="heatmap-day-label">F</div><div class="heatmap-day-label">S</div>
+            <div class="heatmap-day-label">S</div>
+          </div>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+          <div class="heatmap-legend">
+            <span class="hm-leg-label">Less</span>
+            <div class="hm-leg-cells">
+              <div class="hm-leg-cell hl-0"></div><div class="hm-leg-cell hl-1"></div>
+              <div class="hm-leg-cell hl-2"></div><div class="hm-leg-cell hl-3"></div>
+              <div class="hm-leg-cell hl-4"></div><div class="hm-leg-cell hl-5"></div>
+            </div>
+            <span class="hm-leg-label">More</span>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Engagement Score</span>
+          <span class="chart-badge" id="eng-trend-badge">—</span>
+        </div>
+        <div style="position:relative;height:180px"><canvas id="engagementChart" role="img" aria-label="Gauge chart showing overall engagement score out of 100">Engagement gauge loading.</canvas></div>
+        <div class="engagement-breakdown" id="engagement-breakdown"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">At-Risk Accounts</span>
+          <span class="chart-badge" id="at-risk-count-badge">—</span>
+        </div>
+        <div class="at-risk-list" id="at-risk-list"></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Account Health Overview</span>
+        <span class="chart-badge" id="total-accounts-badge">—</span>
+      </div>
+      <div class="health-grid" id="health-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const BASE={
+  revenue:2847350,orders:4821,aov:590.4,margin_pct:38.4,new_accounts:86,
+  monthly_dog:[142,128,165,154,178,193,211,204,228,247,241,278],
+  monthly_cat:[84,91,87,102,113,118,131,142,157,149,172,188],
+  traffic:{labels:['Organic','Paid Ads','Direct','Email','Referral','Social'],values:[34,22,18,12,8,6],colors:['#4f8ef5','#f5a623','#0fc87e','#9b72f5','#f05252','#45c5e8']},
+  inv_labels:['Dog Food','Cat Food','Dog Access.','Cat Access.','Dog Health','Cat Health','Dog Toys','Cat Toys'],
+  inv_current:[1240,980,430,290,185,220,540,310],
+  inv_max:[2000,1500,800,600,400,400,700,500],
+  lead_time:[4.2,3.8,7.1,6.4,9.3,8.7,5.5,5.1],
+  sell_through:[82,78,65,71,55,60,74,68],
+  products:[
+    {name:'Royal Canin Size Health Nutrition',cat:'Dog Food',views:1842,purchases:634,stock:'ok'},
+    {name:"Hill's Science Diet Adult",cat:'Cat Food',views:1654,purchases:521,stock:'ok'},
+    {name:'PetSafe Easy Walk Harness',cat:'Dog Access.',views:1298,purchases:412,stock:'low'},
+    {name:'Furminator Deshedding Tool',cat:'Cat Access.',views:1187,purchases:389,stock:'ok'},
+    {name:'Blue Buffalo Life Protection',cat:'Dog Food',views:1089,purchases:378,stock:'ok'},
+    {name:'Wellness CORE Grain-Free',cat:'Cat Food',views:987,purchases:312,stock:'low'},
+    {name:'KONG Classic Dog Toy',cat:'Dog Toys',views:934,purchases:298,stock:'ok'},
+    {name:'Catit Flower Fountain',cat:'Cat Access.',views:876,purchases:254,stock:'crit'}
+  ],
+  support:{tickets:248,response_h:2.4,chat_eng:73,resolve:91},
+  tick_monthly_open:[42,38,45,52,48,41,39,51,46,44,38,42],
+  tick_monthly_res:[38,35,42,48,46,39,37,47,44,41,36,39],
+  tick_cat:{labels:['Order/Product','Shipping','Returns','Technical','Billing'],values:[38,24,18,12,8],colors:['#4f8ef5','#f5a623','#9b72f5','#0fc87e','#f05252']},
+  ret:{logins_wk:4.2,eng_score:74,healthy:142,at_risk:23,critical:8,new_:18},
+  heatmap:[[12,45,38,42,51,28,15],[18,52,41,49,55,31,12],[22,48,44,46,58,35,18],[19,54,47,52,61,33,14]],
+  at_risk_accs:[
+    {name:'PetCo Wholesale Group',seg:'Enterprise',score:28,last:'14d ago',trend:'down'},
+    {name:'Midwest Animal Supply',seg:'Mid-Market',score:35,last:'9d ago',trend:'down'},
+    {name:"FurEver Friends Store",seg:'SMB',score:42,last:'7d ago',trend:'flat'},
+    {name:'Happy Pets Distribution',seg:'Wholesale',score:31,last:'12d ago',trend:'down'},
+    {name:'Paws & Claws Retail',seg:'SMB',score:48,last:'5d ago',trend:'up'}
+  ]
+};
+
+const SEG={all:{rev:1,ord:1,acc:1,sup:1,eng:1},enterprise:{rev:2.4,ord:.3,acc:.15,sup:1.4,eng:1.1},'mid-market':{rev:1.2,ord:.45,acc:.28,sup:1.0,eng:.95},smb:{rev:.6,ord:1.8,acc:.68,sup:.8,eng:.85},wholesale:{rev:1.8,ord:.6,acc:.22,sup:1.1,eng:1.0}};
+const PER={'7d':{rev:.065,ord:.072,tick:.18,label:'7 Days',slabel:'7-day window',tpts:7},'30d':{rev:.28,ord:.29,tick:.72,label:'30 Days',slabel:'30-day window',tpts:12},'90d':{rev:.72,ord:.75,tick:.9,label:'90 Days',slabel:'90-day window',tpts:12},'12m':{rev:1,ord:1,tick:1,label:'12 Months',slabel:'12-month window',tpts:12}};
+const COH={all:{rev:1,eng:1,hmult:1,label:'All Cohorts'},new:{rev:.15,eng:.62,hmult:.45,label:'New (0–30d)'},growth:{rev:.38,eng:.81,hmult:.72,label:'Growth (31–90d)'},mature:{rev:.72,eng:1.12,hmult:1.1,label:'Mature (90d+)'},'at-risk':{rev:.22,eng:.45,hmult:.3,label:'At-Risk'}};
+
+const CHARTS={};
+let STATE={period:'90d',segment:'all',cohort:'all'};
+
+function fmt$n(n){if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+Math.round(n)}
+function fmtN(n){if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(0)+'K';return String(Math.round(n))}
+function fmtPct(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function fmtH(h){if(h<1)return Math.round(h*60)+'m';return h.toFixed(1)+'h'}
+function setKPI(id,val){document.getElementById(id).textContent=val}
+function setDelta(id,val,mode){const el=document.getElementById(id);el.textContent=val;el.className='kpi-delta '+(mode==='pos'?'pos':mode==='neg'?'neg':'neu')}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function jitter(base,factor=0.15){return base*(1+(Math.random()*2-1)*factor)}
+function heatLevel(v,max){const p=v/max;if(p<.1)return 0;if(p<.25)return 1;if(p<.45)return 2;if(p<.65)return 3;if(p<.85)return 4;return 5}
+
+function getLabels(period){
+  const now=new Date(),m=now.getMonth();
+  if(period==='12m'){const lb=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),m-i,1);lb.push(MONTHS[d.getMonth()]);} return lb;}
+  if(period==='90d'){const lb=[];for(let i=12;i>=0;i--)lb.push('W'+(13-i));return lb;}
+  if(period==='30d'){const lb=[];for(let i=4;i>=0;i--){const d=new Date(now.getTime()-i*7*864e5);lb.push(MONTHS[d.getMonth()]+' '+d.getDate());}return lb;}
+  const lb=[];for(let i=6;i>=0;i--){const d=new Date(now.getTime()-i*864e5);lb.push(DAYS[((d.getDay()+6)%7)]);}return lb;
+}
+function genSeries(base12,period,mult){
+  if(period==='12m')return base12.map(v=>Math.round(v*mult));
+  if(period==='90d'){const wk=[];base12.slice(-3).forEach(mv=>{const w=mv/4.33;[.22,.25,.28,.25].forEach(f=>wk.push(Math.round(w*f*mult*(0.9+Math.random()*.2))))});return wk.slice(-13);}
+  if(period==='30d'){const lm=base12[base12.length-1];return[.18,.22,.25,.20,.15].map(f=>Math.round(lm*f*mult));}
+  const lm=base12[base12.length-1];return[.12,.17,.16,.15,.17,.13,.10].map(f=>Math.round(lm*f*mult));
+}
+
+function compute(){
+  const p=PER[STATE.period],s=SEG[STATE.segment],c=COH[STATE.cohort];
+  const rmult=p.rev*s.rev*c.rev,omult=p.ord*s.ord*c.rev,emult=s.eng*c.eng;
+  return{
+    revenue:Math.round(BASE.revenue*rmult),
+    orders:Math.round(BASE.orders*omult),
+    aov:Math.round(BASE.aov*(s.rev/s.ord)*.9+60),
+    margin_pct:(BASE.margin_pct*(0.9+emult*.12)).toFixed(1),
+    new_accounts:Math.round(BASE.new_accounts*p.ord*s.acc),
+    salesLabels:getLabels(STATE.period),
+    dogSeries:genSeries(BASE.monthly_dog,STATE.period,rmult),
+    catSeries:genSeries(BASE.monthly_cat,STATE.period,rmult*.65),
+    traffic:BASE.traffic,
+    traffic_sessions:Math.round(42000*p.ord*s.rev),
+    inv_current:BASE.inv_current.map(v=>Math.round(v*(0.7+Math.random()*.3)*s.rev*clamp(p.ord*2,.4,1.8))),
+    lead_time:BASE.lead_time.map(v=>+(v*(0.9+Math.random()*.2)*(1/clamp(s.rev*.6,.3,1.2))).toFixed(1)),
+    sell_through:BASE.sell_through.map(v=>Math.round(v*clamp(emult,.7,1.2))),
+    products:BASE.products.map(prod=>({...prod,views:Math.round(prod.views*p.ord*s.rev),purchases:Math.round(prod.purchases*omult)})),
+    tickets:Math.round(BASE.support.tickets*p.tick*s.sup),
+    response_h:+(BASE.support.response_h*(1.2-emult*.25)).toFixed(1),
+    chat_eng:Math.round(BASE.support.chat_eng*clamp(emult,.7,1.1)),
+    resolve:Math.round(BASE.support.resolve*clamp(emult*.95,.8,1.0)),
+    tick_open:genSeries(BASE.tick_monthly_open,STATE.period,p.tick*s.sup),
+    tick_res:genSeries(BASE.tick_monthly_res,STATE.period,p.tick*s.sup*.92),
+    tick_cat:BASE.tick_cat,
+    ret_logins:+(BASE.ret.logins_wk*clamp(c.hmult,.3,1.3)).toFixed(1),
+    ret_eng:Math.round(BASE.ret.eng_score*emult),
+    ret_healthy:Math.round(BASE.ret.healthy*s.acc),
+    ret_at_risk:Math.round(BASE.ret.at_risk*s.acc*(c.eng<.7?1.5:1)),
+    ret_critical:Math.round(BASE.ret.critical*s.acc*(c.eng<.5?2:1)),
+    ret_new:Math.round(BASE.ret.new_*s.acc*(STATE.cohort==='new'?2.5:1)),
+    heatmap:BASE.heatmap.map(row=>row.map(v=>Math.round(v*c.hmult*(0.85+Math.random()*.3)))),
+    at_risk_accs:BASE.at_risk_accs.map(a=>({...a,score:clamp(Math.round(a.score*(c.eng<.6?0.75:1)),15,95)}))
+  };
+}
+
+function initCharts(d){
+  const gc={responsive:true,maintainAspectRatio:false};
+  const gridColor='#1a2235',tickColor='#6d8099',tickFont={family:'DM Mono',size:10};
+
+  CHARTS.sales=new Chart(document.getElementById('salesChart'),{
+    type:'line',
+    data:{labels:d.salesLabels,datasets:[
+      {label:'Dog',data:d.dogSeries,borderColor:'#4f8ef5',backgroundColor:'rgba(79,142,245,0.12)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#4f8ef5',pointBorderColor:'#07090f',pointBorderWidth:2},
+      {label:'Cat',data:d.catSeries,borderColor:'#9b72f5',backgroundColor:'rgba(155,114,245,0.12)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#9b72f5',pointBorderColor:'#07090f',pointBorderWidth:2}
+    ]},
+    options:{...gc,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,titleColor:'#dde6f0',bodyColor:'#6d8099',titleFont:{family:'Syne',size:12},bodyFont:{family:'DM Mono',size:11},callbacks:{label:ctx=>' '+ctx.dataset.label+': $'+ctx.parsed.y.toLocaleString()+'K'}}},scales:{x:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont}},y:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont,callback:v=>'$'+v+'K'}}}}
+  });
+
+  const tfmt=v=>v+'k';
+  CHARTS.traffic=new Chart(document.getElementById('trafficChart'),{
+    type:'doughnut',
+    data:{labels:d.traffic.labels,datasets:[{data:d.traffic.values,backgroundColor:d.traffic.colors,borderWidth:2,borderColor:'#121922',hoverBorderColor:'#07090f',borderRadius:4}]},
+    options:{...gc,cutout:'68%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,titleColor:'#dde6f0',bodyColor:'#dde6f0',titleFont:{family:'Syne',size:11},bodyFont:{family:'DM Mono',size:11},callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`}}}}
+  });
+
+  CHARTS.inventory=new Chart(document.getElementById('inventoryChart'),{
+    type:'bar',
+    data:{labels:BASE.inv_labels,datasets:[
+      {label:'Stock',data:d.inv_current,backgroundColor:d.inv_current.map((v,i)=>{const p=v/BASE.inv_max[i];return p<.2?'rgba(240,82,82,0.8)':p<.35?'rgba(245,166,35,0.8)':'rgba(79,142,245,0.75)';}),borderRadius:4,borderWidth:0},
+      {label:'Capacity',data:BASE.inv_max,backgroundColor:'rgba(26,34,53,0.6)',borderRadius:4,borderWidth:0}
+    ]},
+    options:{...gc,indexAxis:'y',plugins:{legend:{display:false},tooltip:{backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,titleColor:'#dde6f0',bodyColor:'#6d8099',titleFont:{family:'Syne',size:11},bodyFont:{family:'DM Mono',size:11}}},scales:{x:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont}},y:{grid:{display:false},ticks:{color:'#dde6f0',font:{family:'Inter',size:11}}}}}
+  });
+
+  CHARTS.leadTime=new Chart(document.getElementById('leadTimeChart'),{
+    type:'bar',
+    data:{labels:BASE.inv_labels,datasets:[{label:'Days',data:d.lead_time,backgroundColor:'rgba(245,166,35,0.7)',borderRadius:3,borderWidth:0}]},
+    options:{...gc,plugins:{legend:{display:false},tooltip:{backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,bodyColor:'#dde6f0',bodyFont:{family:'DM Mono',size:11},callbacks:{label:ctx=>` ${ctx.parsed.y.toFixed(1)} days`}}},scales:{x:{grid:{display:false},ticks:{color:tickColor,font:{family:'Inter',size:9},maxRotation:35,autoSkip:false}},y:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont}}}}
+  });
+
+  CHARTS.sellThrough=new Chart(document.getElementById('sellThroughChart'),{
+    type:'bar',
+    data:{labels:BASE.inv_labels,datasets:[{label:'STR',data:d.sell_through,backgroundColor:d.sell_through.map(v=>v>=75?'rgba(15,200,126,0.75)':v>=55?'rgba(79,142,245,0.75)':'rgba(240,82,82,0.75)'),borderRadius:3,borderWidth:0}]},
+    options:{...gc,plugins:{legend:{display:false},tooltip:{backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,bodyColor:'#dde6f0',bodyFont:{family:'DM Mono',size:11},callbacks:{label:ctx=>` ${ctx.parsed.y}%`}}},scales:{x:{grid:{display:false},ticks:{color:tickColor,font:{family:'Inter',size:9},maxRotation:35,autoSkip:false}},y:{grid:{color:gridColor,drawBorder:false},max:100,ticks:{color:tickColor,font:tickFont,callback:v=>v+'%'}}}}
+  });
+
+  CHARTS.ticketTrends=new Chart(document.getElementById('ticketTrendsChart'),{
+    type:'line',
+    data:{labels:d.salesLabels,datasets:[
+      {label:'Opened',data:d.tick_open,borderColor:'#f05252',backgroundColor:'rgba(240,82,82,0.1)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#f05252',pointBorderColor:'#07090f',pointBorderWidth:2},
+      {label:'Resolved',data:d.tick_res,borderColor:'#0fc87e',backgroundColor:'rgba(15,200,126,0.1)',borderWidth:2,tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#0fc87e',pointBorderColor:'#07090f',pointBorderWidth:2}
+    ]},
+    options:{...gc,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,titleColor:'#dde6f0',bodyColor:'#6d8099',titleFont:{family:'Syne',size:11},bodyFont:{family:'DM Mono',size:11}}},scales:{x:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont}},y:{grid:{color:gridColor,drawBorder:false},ticks:{color:tickColor,font:tickFont},min:0}}}
+  });
+
+  CHARTS.ticketCat=new Chart(document.getElementById('ticketCatChart'),{
+    type:'doughnut',
+    data:{labels:d.tick_cat.labels,datasets:[{data:d.tick_cat.values,backgroundColor:d.tick_cat.colors,borderWidth:2,borderColor:'#121922',borderRadius:4}]},
+    options:{...gc,cutout:'65%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#141c2b',borderColor:'#243050',borderWidth:1,bodyColor:'#dde6f0',bodyFont:{family:'DM Mono',size:11},callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`}}}}
+  });
+
+  const centerPlugin={id:'centerText',beforeDraw(chart){
+    const{ctx,chartArea:{top,left,width,height}}=chart;
+    const score=chart.data.datasets[0].data[0];
+    ctx.save();
+    ctx.font='500 30px DM Mono,monospace';
+    ctx.fillStyle='#dde6f0';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(score,left+width/2,top+height/2-6);
+    ctx.font='400 10px Inter,sans-serif';
+    ctx.fillStyle='#6d8099';
+    ctx.fillText('/ 100',left+width/2,top+height/2+16);
+    ctx.restore();
+  }};
+
+  CHARTS.engagement=new Chart(document.getElementById('engagementChart'),{
+    type:'doughnut',
+    plugins:[centerPlugin],
+    data:{datasets:[{data:[d.ret_eng,100-d.ret_eng],backgroundColor:[d.ret_eng>=70?'#4f8ef5':d.ret_eng>=50?'#f5a623':'#f05252','#1a2235'],borderWidth:0,borderRadius:[4,0]}]},
+    options:{...gc,cutout:'74%',plugins:{legend:{display:false},tooltip:{enabled:false}}}
+  });
+}
+
+function updateCharts(d){
+  const pulse=card=>{card.classList.add('updating');setTimeout(()=>card.classList.remove('updating'),500)};
+  document.querySelectorAll('.chart-card').forEach(pulse);
+
+  CHARTS.sales.data.labels=d.salesLabels;
+  CHARTS.sales.data.datasets[0].data=d.dogSeries;
+  CHARTS.sales.data.datasets[1].data=d.catSeries;
+  CHARTS.sales.update('active');
+
+  CHARTS.inventory.data.datasets[0].data=d.inv_current;
+  CHARTS.inventory.data.datasets[0].backgroundColor=d.inv_current.map((v,i)=>{const p=v/BASE.inv_max[i];return p<.2?'rgba(240,82,82,0.8)':p<.35?'rgba(245,166,35,0.8)':'rgba(79,142,245,0.75)';});
+  CHARTS.inventory.update('active');
+
+  CHARTS.leadTime.data.datasets[0].data=d.lead_time;
+  CHARTS.leadTime.update('active');
+
+  CHARTS.sellThrough.data.datasets[0].data=d.sell_through;
+  CHARTS.sellThrough.data.datasets[0].backgroundColor=d.sell_through.map(v=>v>=75?'rgba(15,200,126,0.75)':v>=55?'rgba(79,142,245,0.75)':'rgba(240,82,82,0.75)');
+  CHARTS.sellThrough.update('active');
+
+  CHARTS.ticketTrends.data.labels=d.salesLabels;
+  CHARTS.ticketTrends.data.datasets[0].data=d.tick_open;
+  CHARTS.ticketTrends.data.datasets[1].data=d.tick_res;
+  CHARTS.ticketTrends.update('active');
+
+  const engColor=d.ret_eng>=70?'#4f8ef5':d.ret_eng>=50?'#f5a623':'#f05252';
+  CHARTS.engagement.data.datasets[0].data=[d.ret_eng,100-d.ret_eng];
+  CHARTS.engagement.data.datasets[0].backgroundColor=[engColor,'#1a2235'];
+  CHARTS.engagement.update('active');
+}
+
+function updateKPIs(d){
+  setKPI('kpi-rev',fmt$n(d.revenue));
+  setDelta('kpi-rev-delta',fmtPct(8.2+Math.random()*8),'pos');
+  setKPI('kpi-orders',fmtN(d.orders));
+  setDelta('kpi-orders-delta',fmtPct(5.1+Math.random()*6),'pos');
+  setKPI('kpi-aov','$'+d.aov.toFixed(0));
+  setDelta('kpi-aov-delta',fmtPct(-1.2+Math.random()*4),'neu');
+  setKPI('kpi-margin',d.margin_pct+'%');
+  setDelta('kpi-margin-delta',fmtPct(1.8+Math.random()*2.5),'pos');
+  setKPI('kpi-accounts',fmtN(d.new_accounts));
+  setDelta('kpi-accounts-delta',fmtPct(11.4+Math.random()*8),'pos');
+  document.getElementById('sales-period-badge').textContent=PER[STATE.period].slabel;
+  document.getElementById('support-period-badge').textContent=PER[STATE.period].slabel;
+
+  document.getElementById('traffic-sessions-badge').textContent=fmtN(d.traffic_sessions)+' sessions';
+
+  const lowStock=d.inv_current.filter((v,i)=>v/BASE.inv_max[i]<.3).length;
+  document.getElementById('low-stock-badge').textContent=lowStock>0?lowStock+' low stock items':'All stocked';
+  document.getElementById('avg-lead-badge').textContent='Avg '+(d.lead_time.reduce((a,b)=>a+b,0)/d.lead_time.length).toFixed(1)+'d';
+  document.getElementById('avg-str-badge').textContent='Avg '+(d.sell_through.reduce((a,b)=>a+b,0)/d.sell_through.length).toFixed(0)+'%';
+
+  setKPI('kpi-tickets',String(d.tickets));
+  setDelta('kpi-tickets-delta',fmtPct(-(3+Math.random()*5)),'pos');
+  setKPI('kpi-response',fmtH(d.response_h));
+  setDelta('kpi-response-delta',fmtPct(-(8+Math.random()*5)),'pos');
+  setKPI('kpi-chat',d.chat_eng+'%');
+  setDelta('kpi-chat-delta',fmtPct(2.1+Math.random()*4),'pos');
+  setKPI('kpi-resolve',d.resolve+'%');
+  setDelta('kpi-resolve-delta',fmtPct(1.4+Math.random()*2),'pos');
+
+  document.getElementById('avg-logins-badge').textContent=d.ret_logins+'x / week';
+  document.getElementById('eng-trend-badge').textContent=(d.ret_eng>=70?'↑ Healthy':d.ret_eng>=50?'→ Average':'↓ At Risk');
+  document.getElementById('at-risk-count-badge').textContent=(d.ret_critical+d.ret_at_risk)+' accounts';
+  document.getElementById('ret-cohort-badge').textContent=COH[STATE.cohort].label;
+  const total=d.ret_healthy+d.ret_at_risk+d.ret_critical+d.ret_new;
+  document.getElementById('total-accounts-badge').textContent=total+' total accounts';
+}
+
+function buildTrafficLegend(d){
+  const el=document.getElementById('traffic-legend');
+  el.innerHTML=d.traffic.labels.map((l,i)=>`<div class="tl-item"><span class="tl-name"><span class="tl-dot" style="background:${d.traffic.colors[i]}"></span>${l}</span><span class="tl-val">${d.traffic.values[i]}%</span></div>`).join('');
+}
+
+function buildTicketCatLegend(d){
+  const el=document.getElementById('ticket-cat-legend');
+  el.innerHTML=d.tick_cat.labels.map((l,i)=>`<div class="tl-item"><span class="tl-name"><span class="tl-dot" style="background:${d.tick_cat.colors[i]}"></span>${l}</span><span class="tl-val">${d.tick_cat.values[i]}%</span></div>`).join('');
+}
+
+function buildProductsTable(d){
+  const cats=['Dog Food','Cat Food'];
+  const isDog=c=>['Dog Food','Dog Access.','Dog Toys','Dog Health'].includes(c);
+  const stockLabel={ok:'In Stock',low:'Low Stock',crit:'Critical'};
+  const stockClass={ok:'stock-ok',low:'stock-low',crit:'stock-crit'};
+  const tbody=document.getElementById('products-tbody');
+  tbody.innerHTML=d.products.map((p,i)=>`<tr>
+    <td class="prod-rank">${i+1}</td>
+    <td><div class="prod-name">${p.name}</div><span class="prod-cat ${isDog(p.cat)?'cat-dog':'cat-cat'}">${p.cat}</span></td>
+    <td class="num-col">${p.views.toLocaleString()}</td>
+    <td class="num-col">${p.purchases.toLocaleString()}</td>
+    <td class="num-col"><div class="conv-bar"><span>${(p.purchases/p.views*100).toFixed(1)}%</span><div class="conv-bar-track"><div class="conv-bar-fill" style="width:${Math.min((p.purchases/p.views)*300,100)}%"></div></div></div></td>
+    <td class="num-col"><span class="stock-badge ${stockClass[p.stock]}">${stockLabel[p.stock]}</span></td>
+  </tr>`).join('');
+}
+
+function buildHeatmap(d){
+  const grid=document.getElementById('heatmap-grid');
+  const maxVal=Math.max(...d.heatmap.flat());
+  const weekLabels=['4w ago','3w ago','2w ago','This week'];
+  grid.innerHTML=d.heatmap.map((row,wi)=>`<div class="heatmap-row" title="${weekLabels[wi]}">${row.map((v,di)=>`<div class="heatmap-cell hl-${heatLevel(v,maxVal)}" title="${DAYS[di]}: ${v} logins"></div>`).join('')}</div>`).join('');
+}
+
+function buildEngagementBreakdown(d){
+  const items=[
+    {label:'Feature Adoption',val:Math.round(d.ret_eng*.95)+'%'},
+    {label:'Session Duration',val:(3.2*(d.ret_eng/74)).toFixed(1)+'m avg'},
+    {label:'API Usage',val:Math.round(d.ret_eng*.82)+'%'},
+    {label:'Support Interaction',val:d.chat_eng+'% engaged'}
+  ];
+  document.getElementById('engagement-breakdown').innerHTML=items.map(it=>`<div class="eng-row"><span class="eng-label">${it.label}</span><span class="eng-val">${it.val}</span></div>`).join('');
+}
+
+function buildAtRiskList(d){
+  const trendClass={down:'tr-down',flat:'tr-flat',up:'tr-up'};
+  const trendLabel={down:'↓ Declining',flat:'→ Stable',up:'↑ Improving'};
+  const scoreClass=s=>s<35?'ar-crit':s<55?'ar-risk':'ar-impr';
+  document.getElementById('at-risk-list').innerHTML=d.at_risk_accs.slice(0,5).map(a=>`<div class="at-risk-item">
+    <div class="ar-score ${scoreClass(a.score)}"><div class="ar-score-val">${a.score}</div><div class="ar-score-label">score</div></div>
+    <div class="ar-info"><div class="ar-name">${a.name}</div><div class="ar-meta">${a.seg} · Last login ${a.last}</div></div>
+    <span class="ar-trend ${trendClass[a.trend]}">${trendLabel[a.trend]}</span>
+  </div>`).join('');
+}
+
+function buildHealthGrid(d){
+  const total=d.ret_healthy+d.ret_at_risk+d.ret_critical+d.ret_new;
+  const pct=n=>total>0?(n/total*100).toFixed(0)+'%':'0%';
+  document.getElementById('health-grid').innerHTML=`
+    <div class="health-card"><div class="health-num h-healthy">${d.ret_healthy}</div><div class="health-lbl">Healthy</div><div class="health-pct h-healthy">${pct(d.ret_healthy)}</div></div>
+    <div class="health-card"><div class="health-num h-new">${d.ret_new}</div><div class="health-lbl">New</div><div class="health-pct h-new">${pct(d.ret_new)}</div></div>
+    <div class="health-card"><div class="health-num h-atrisk">${d.ret_at_risk}</div><div class="health-lbl">At Risk</div><div class="health-pct h-atrisk">${pct(d.ret_at_risk)}</div></div>
+    <div class="health-card"><div class="health-num h-critical">${d.ret_critical}</div><div class="health-lbl">Critical</div><div class="health-pct h-critical">${pct(d.ret_critical)}</div></div>
+  `;
+}
+
+function updateFilterBadges(){
+  const pLabels={'7d':'Last 7 Days','30d':'Last 30 Days','90d':'Last 90 Days','12m':'Last 12 Months'};
+  const sLabels={all:'All Segments',enterprise:'Enterprise','mid-market':'Mid-Market',smb:'SMB',wholesale:'Wholesale'};
+  document.getElementById('af-period').textContent=pLabels[STATE.period];
+  document.getElementById('af-segment').textContent=sLabels[STATE.segment];
+  document.getElementById('af-cohort').textContent=COH[STATE.cohort].label;
+}
+
+function updateDashboard(){
+  const d=compute();
+  updateFilterBadges();
+  updateKPIs(d);
+  buildTrafficLegend(d);
+  buildProductsTable(d);
+  buildHeatmap(d);
+  buildEngagementBreakdown(d);
+  buildAtRiskList(d);
+  buildHealthGrid(d);
+  buildTicketCatLegend(d);
+  if(CHARTS.sales){updateCharts(d);}else{initCharts(d);}
+}
+
+function initTimestamp(){
+  const now=new Date();
+  document.getElementById('last-updated').textContent=now.toLocaleTimeString()+', '+MONTHS[now.getMonth()]+' '+now.getDate();
+}
+
+document.getElementById('f-period').addEventListener('change',e=>{STATE.period=e.target.value;updateDashboard();});
+document.getElementById('f-segment').addEventListener('change',e=>{STATE.segment=e.target.value;updateDashboard();});
+document.getElementById('f-cohort').addEventListener('change',e=>{STATE.cohort=e.target.value;updateDashboard();});
+
+initTimestamp();
+updateDashboard();
+</script>
+</body>
+</html>
